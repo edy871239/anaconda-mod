@@ -68,6 +68,7 @@ public class AnacondaMod {
 
     public AnacondaMod(IEventBus modBus) {
         FEATURES.register(modBus);
+        AmazonBlocks.register(modBus);
         Story.ATTACHMENTS.register(modBus);
         SOUNDS.register(modBus);
         modBus.addListener(this::addPayloads);

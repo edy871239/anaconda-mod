@@ -5,5 +5,9 @@
   "item.anaconda.camera": "Câmera",
   "item.anaconda.reator": "Reator",
   "item.anaconda.localizador": "Localizador",
-  "item.anaconda.flauta": "Flauta do Encantador"
+  "item.anaconda.flauta": "Flauta do Encantador",
+  "block.anaconda.samauma_log": "Tronco de Sumaúma",
+  "block.anaconda.samauma_leaves": "Folhas de Sumaúma",
+  "block.anaconda.samauma_sapling": "Muda de Sumaúma",
+  "block.anaconda.fungo_luminoso": "Cogumelo Luminoso"
 }

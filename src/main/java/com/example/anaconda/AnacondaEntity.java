@@ -2,6 +2,7 @@ package com.example.anaconda;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -104,11 +105,12 @@ public class AnacondaEntity extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3, false));
-        goalSelector.addGoal(2, new ClimbTreeGoal());
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.8));
-        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10.0F));
-        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(1, new StalkGoal());
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, false));
+        goalSelector.addGoal(3, new ClimbTreeGoal());
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         // Só começa a caçar quando está escuro lá fora
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
@@ -150,14 +152,67 @@ public class AnacondaEntity extends Monster {
         return hit;
     }
 
+    // Ao ver a presa, fica 5 segundos à espreita antes de atacar
+    private class StalkGoal extends Goal {
+        private LivingEntity stalked; // presa que já foi espreitada
+        private int time;
+
+        StalkGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = getTarget();
+            if (target == null) {
+                stalked = null;
+                return false;
+            }
+            // Se foi atacada pela presa, reage na hora
+            return target != stalked && target != getLastHurtByMob() && !isCharmed();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return time > 0 && canUse();
+        }
+
+        @Override
+        public void start() {
+            time = 100; // 5 segundos
+            getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = getTarget();
+            if (target == null) return;
+            getLookControl().setLookAt(target, 30.0F, 30.0F);
+            // Longe: rasteja devagar. Perto: fica imóvel, observando
+            if (distanceToSqr(target) > 144.0) getNavigation().moveTo(target, 0.5);
+            else getNavigation().stop();
+            if (--time <= 0) stalked = target;
+        }
+    }
+
     // De vez em quando procura um galho ou copa por perto e sobe
     private class ClimbTreeGoal extends Goal {
         private BlockPos branch;
         private int time;
 
+        ClimbTreeGoal() {
+            // Sem isto, o passeio aleatório troca o caminho no meio da subida
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
         @Override
         public boolean canUse() {
-            if (getTarget() != null || getRandom().nextInt(200) != 0) return false;
+            if (getTarget() != null || getRandom().nextInt(100) != 0) return false;
             for (int i = 0; i < 80; i++) {
                 BlockPos pos = blockPosition().offset(
                         getRandom().nextInt(21) - 10,
@@ -174,13 +229,32 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void start() {
-            time = 300;
+            time = 200;
             getNavigation().moveTo(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);
         }
 
         @Override
         public boolean canContinueToUse() {
-            return --time > 0 && getTarget() == null && !getNavigation().isDone();
+            return --time > 0 && getTarget() == null
+                    && distanceToSqr(Vec3.atBottomCenterOf(branch)) > 2.0;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            // O caminho acaba no pé do tronco: continua empurrando contra ele para escalar
+            if (getNavigation().isDone()) {
+                getMoveControl().setWantedPosition(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
         }
     }
 }

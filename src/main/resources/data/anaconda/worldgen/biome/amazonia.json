@@ -3,11 +3,14 @@
   "temperature": 0.95,
   "downfall": 0.9,
   "attributes": {
-    "minecraft:visual/sky_color": "#77a8ff"
+    "minecraft:visual/sky_color": "#7f9fb0",
+    "minecraft:visual/fog_color": "#8aa596",
+    "minecraft:visual/water_fog_color": "#2e2a12"
   },
   "effects": {
     "water_color": "#6b5a2a",
-    "grass_color_modifier": "dark_forest"
+    "grass_color": "#3d6e27",
+    "foliage_color": "#2f6320"
   },
   "carvers": [
     "minecraft:cave",
