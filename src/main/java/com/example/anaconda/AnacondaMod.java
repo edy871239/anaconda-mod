@@ -64,6 +64,8 @@ public class AnacondaMod {
 
     static {
         FEATURES.register("giant_tree", GiantTreeFeature::new);
+        FEATURES.register("acampamento", CampFeature::new);
+        FEATURES.register("vila_atacada", VillageFeature::new);
     }
 
     public AnacondaMod(IEventBus modBus) {

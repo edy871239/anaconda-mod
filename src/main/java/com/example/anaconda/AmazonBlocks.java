@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -36,6 +37,9 @@ public class AmazonBlocks {
             Block::new, p -> p.noCollision().instabreak().sound(SoundType.GRASS).noOcclusion()
                     .lightLevel(state -> 9));
 
+    public static final DeferredBlock<CarpetBlock> BLOOD = BLOCKS.registerBlock("sangue",
+            CarpetBlock::new, p -> p.noCollision().instabreak().sound(SoundType.SLIME_BLOCK).noOcclusion());
+
     public static class Sapling extends SaplingBlock {
         public Sapling(BlockBehaviour.Properties properties) {
             super(SAMAUMA_GROWER, properties);
@@ -43,7 +47,7 @@ public class AmazonBlocks {
     }
 
     public static void register(IEventBus modBus) {
-        for (DeferredBlock<?> block : new DeferredBlock<?>[] {LOG, LEAVES, SAPLING, FUNGUS}) {
+        for (DeferredBlock<?> block : new DeferredBlock<?>[] {LOG, LEAVES, SAPLING, FUNGUS, BLOOD}) {
             AnacondaMod.ITEMS.registerSimpleBlockItem(block);
         }
         BLOCKS.register(modBus);
@@ -56,6 +60,7 @@ public class AmazonBlocks {
             event.accept(LEAVES.get());
             event.accept(SAPLING.get());
             event.accept(FUNGUS.get());
+            event.accept(BLOOD.get());
         }
     }
 }
