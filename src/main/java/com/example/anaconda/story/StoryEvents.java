@@ -50,6 +50,7 @@ public class StoryEvents {
         give(player, new ItemStack(AnacondaMod.CAMERA.get()));
         give(player, new ItemStack(AnacondaMod.REACTOR.get()));
         give(player, new ItemStack(AnacondaMod.LOCATOR.get()));
+        give(player, Ruins.tutorial());
 
         Story.say(player, "[Central] Agente, se está lendo isto, o transporte já foi embora.", ChatFormatting.YELLOW);
         Story.say(player, "[Central] Fotografe o Espécime 15 (" + Story.GOAL + " fotos) e envie pelo Reator.",

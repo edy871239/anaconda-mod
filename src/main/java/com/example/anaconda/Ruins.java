@@ -34,6 +34,17 @@ public final class Ruins {
         return stack;
     }
 
+    /** Livrinho entregue na chegada. */
+    public static ItemStack tutorial() {
+        return book("Manual do Agente", "Central",
+                "SOBREVIVÊNCIA\n\nEle caça à noite. Se sentir que está sendo observado, você tem 5 segundos.",
+                "CÂMERA\n\nAponte para a cobra e use. Junte 5 fotos.\n\nREATOR\n\nUse para enviar as fotos.",
+                "LOCALIZADOR\n\nEscolha um destino e siga a agulha. O laboratório abre com 3 fotos.",
+                "FLAUTA\n\nEstá no acampamento abandonado. Cada uso dura menos que o anterior.",
+                "DOMAR\n\nJogue carne de capivara (tecla Q). Quando ele comer, toque a flauta em até 30 segundos.",
+                "SAÍDAS\n\nFuga: envie 5 fotos e use o sinalizador.\n\nOu descubra o que a Central esconde...");
+    }
+
     // Diários de quem acampou na mata
     public static ItemStack randomDiary(RandomSource random) {
         return switch (random.nextInt(4)) {
