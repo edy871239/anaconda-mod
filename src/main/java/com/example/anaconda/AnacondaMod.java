@@ -2,6 +2,11 @@ package com.example.anaconda;
 
 import com.example.anaconda.story.CameraItem;
 import com.example.anaconda.story.LocatorItem;
+import com.example.anaconda.story.MedallionItem;
+import com.example.anaconda.story.TargetPayload;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import com.example.anaconda.story.ReactorItem;
 import com.example.anaconda.story.Story;
 import com.example.anaconda.story.ChooseTargetPayload;
@@ -41,6 +46,18 @@ public class AnacondaMod {
     public static final DeferredHolder<EntityType<?>, EntityType<AnacondaEntity>> ANACONDA =
             ENTITIES.registerEntityType("anaconda", AnacondaEntity::new, MobCategory.MONSTER,
                     builder -> builder.sized(1.4F, 0.9F).eyeHeight(0.7F).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CapybaraEntity>> CAPIVARA =
+            ENTITIES.registerEntityType("capivara", CapybaraEntity::new, MobCategory.CREATURE,
+                    builder -> builder.sized(0.8F, 0.9F).clientTrackingRange(8));
+
+    public static final DeferredItem<SpawnEggItem> CAPYBARA_EGG =
+            ITEMS.registerItem("capivara_spawn_egg", SpawnEggItem::new,
+                    properties -> properties.spawnEgg(CAPIVARA.get()));
+    public static final DeferredItem<Item> MEAT = ITEMS.registerItem("carne_de_capivara", Item::new,
+            properties -> properties.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()));
+    public static final DeferredItem<MedallionItem> MEDALLION =
+            ITEMS.registerItem("medalhao_da_central", MedallionItem::new, properties -> properties.stacksTo(1));
 
     public static final DeferredItem<SpawnEggItem> SPAWN_EGG =
             ITEMS.registerItem("anaconda_spawn_egg", SpawnEggItem::new,
@@ -89,6 +106,8 @@ public class AnacondaMod {
     private void addSpawnRules(RegisterSpawnPlacementsEvent event) {
         event.register(ANACONDA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CAPIVARA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mob::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private void addPayloads(RegisterPayloadHandlersEvent event) {
@@ -96,15 +115,19 @@ public class AnacondaMod {
                 (payload, context) -> {
                     if (context.player() instanceof ServerPlayer player) LocatorItem.locate(player, payload.target());
                 });
+        event.registrar("1").playToClient(TargetPayload.TYPE, TargetPayload.CODEC);
     }
 
     private void addAttributes(EntityAttributeCreationEvent event) {
         event.put(ANACONDA.get(), AnacondaEntity.createAttributes().build());
+        event.put(CAPIVARA.get(), CapybaraEntity.createAttributes().build());
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(SPAWN_EGG);
+            event.accept(CAPYBARA_EGG);
+            event.accept(MEAT);
         }
     }
 }

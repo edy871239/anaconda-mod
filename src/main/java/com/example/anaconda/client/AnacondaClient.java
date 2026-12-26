@@ -1,6 +1,8 @@
 package com.example.anaconda.client;
 
 import com.example.anaconda.AnacondaMod;
+import com.example.anaconda.story.TargetPayload;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -13,13 +15,23 @@ public class AnacondaClient {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(AnacondaMod.MODID, "anaconda"), "main");
 
+    public static final ModelLayerLocation CAPYBARA = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(AnacondaMod.MODID, "capivara"), "main");
+
+    @SubscribeEvent
+    public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(TargetPayload.TYPE, (payload, context) -> LocatorScreen.point(payload.pos()));
+    }
+
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(LAYER, AnacondaModel::createBodyLayer);
+        event.registerLayerDefinition(CAPYBARA, CapybaraModel::createBodyLayer);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(AnacondaMod.ANACONDA.get(), AnacondaRenderer::new);
+        event.registerEntityRenderer(AnacondaMod.CAPIVARA.get(), CapybaraRenderer::new);
     }
 }

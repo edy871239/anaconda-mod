@@ -17,11 +17,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class LocatorItem extends Item {
-    private static final String[] DIRECTIONS =
-            {"sul", "sudoeste", "oeste", "noroeste", "norte", "nordeste", "leste", "sudeste"};
-
     public LocatorItem(Properties properties) {
         super(properties);
     }
@@ -45,41 +43,27 @@ public class LocatorItem extends Item {
             return;
         }
 
-        switch (target) {
-            case 0 -> report(player, "Casinha", player.getData(Story.CABIN.get()));
-            case 1 -> report(player, "Acampamento", player.getData(Story.CAMP.get()));
+        BlockPos pos = switch (target) {
+            case 0 -> player.getData(Story.CABIN.get());
+            case 1 -> player.getData(Story.CAMP.get());
             case 2 -> {
-                if (level.getBiome(player.blockPosition()).is(AmazoniaRegion.AMAZONIA)) {
-                    Story.say(player, "Você já está na Amazônia.", ChatFormatting.AQUA);
-                    return;
-                }
                 Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(
                         biome -> biome.is(AmazoniaRegion.AMAZONIA), player.blockPosition(), 6400, 32, 64);
-                report(player, "Amazônia", found == null ? BlockPos.ZERO : found.getFirst());
+                yield found == null ? BlockPos.ZERO : found.getFirst();
             }
             case 3 -> {
                 List<AnacondaEntity> snakes = Story.nearby(player, 128);
-                if (snakes.isEmpty()) {
-                    Story.say(player, "Sem sinal do Espécime 15... por enquanto.", ChatFormatting.GRAY);
-                } else {
-                    report(player, "Espécime 15", snakes.get(0).blockPosition());
+                yield snakes.isEmpty() ? BlockPos.ZERO : snakes.get(0).blockPosition();
+            }
+            case 4 -> {
+                if (!Story.labUnlocked(player)) {
+                    Story.say(player, "Localizador: sinal bloqueado. São necessárias 3 fotos.", ChatFormatting.RED);
+                    yield BlockPos.ZERO;
                 }
+                yield Story.lab(player);
             }
-            default -> {
-            }
-        }
-    }
-
-    private static void report(Player player, String what, BlockPos target) {
-        if (target.equals(BlockPos.ZERO)) {
-            Story.say(player, what + ": local não encontrado.", ChatFormatting.RED);
-            return;
-        }
-        double dx = target.getX() - player.getX();
-        double dz = target.getZ() - player.getZ();
-        double angle = Math.toDegrees(Math.atan2(-dx, dz));
-        String direction = DIRECTIONS[Math.floorMod((int) Math.round(angle / 45.0), 8)];
-        Story.say(player, what + ": " + (int) Math.sqrt(dx * dx + dz * dz) + " blocos a " + direction,
-                ChatFormatting.AQUA);
+            default -> BlockPos.ZERO;
+        };
+        PacketDistributor.sendToPlayer(player, new TargetPayload(pos));
     }
 }

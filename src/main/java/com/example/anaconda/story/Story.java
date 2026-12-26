@@ -40,6 +40,26 @@ public class Story {
     public static final Supplier<AttachmentType<Boolean>> CAMP_BUILT = ATTACHMENTS.register("camp_built",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
 
+    public static final Supplier<AttachmentType<BlockPos>> LAB = ATTACHMENTS.register("lab",
+            () -> AttachmentType.builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC.fieldOf("value")).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Boolean>> LAB_BUILT = ATTACHMENTS.register("lab_built",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
+
+    public static boolean labUnlocked(Player player) {
+        return player.getData(PHOTOS.get()) + player.getData(SENT.get()) >= 3;
+    }
+
+    // O laboratório fica a 300 blocos da casinha
+    public static BlockPos lab(Player player) {
+        BlockPos pos = player.getData(LAB.get());
+        if (pos.equals(BlockPos.ZERO)) {
+            double angle = player.getRandom().nextDouble() * Math.PI * 2;
+            pos = player.getData(CABIN.get()).offset((int) (Math.cos(angle) * 300), 0, (int) (Math.sin(angle) * 300));
+            player.setData(LAB.get(), pos);
+        }
+        return pos;
+    }
+
     public static void say(Player player, String text, ChatFormatting color) {
         player.sendSystemMessage(Component.literal(text).withStyle(color));
     }

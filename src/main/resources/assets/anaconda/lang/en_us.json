@@ -10,5 +10,9 @@
   "block.anaconda.samauma_leaves": "Kapok Leaves",
   "block.anaconda.samauma_sapling": "Kapok Sapling",
   "block.anaconda.fungo_luminoso": "Glowing Mushroom",
-  "block.anaconda.sangue": "Blood Stain"
+  "block.anaconda.sangue": "Blood Stain",
+  "item.anaconda.carne_de_capivara": "Capybara Meat",
+  "item.anaconda.medalhao_da_central": "Central Medallion",
+  "item.anaconda.capivara_spawn_egg": "Capybara Spawn Egg",
+  "entity.anaconda.capivara": "Capybara"
 }

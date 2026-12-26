@@ -106,6 +106,12 @@
         "weight": 10,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "anaconda:capivara",
+        "weight": 40,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "misc": [],

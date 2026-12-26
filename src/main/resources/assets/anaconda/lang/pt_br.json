@@ -10,5 +10,9 @@
   "block.anaconda.samauma_leaves": "Folhas de Sumaúma",
   "block.anaconda.samauma_sapling": "Muda de Sumaúma",
   "block.anaconda.fungo_luminoso": "Cogumelo Luminoso",
-  "block.anaconda.sangue": "Mancha de Sangue"
+  "block.anaconda.sangue": "Mancha de Sangue",
+  "item.anaconda.carne_de_capivara": "Carne de Capivara",
+  "item.anaconda.medalhao_da_central": "Medalhão da Central",
+  "item.anaconda.capivara_spawn_egg": "Ovo de Capivara",
+  "entity.anaconda.capivara": "Capivara"
 }

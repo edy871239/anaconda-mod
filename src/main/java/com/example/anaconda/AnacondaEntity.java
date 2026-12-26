@@ -13,6 +13,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,6 +44,36 @@ public class AnacondaEntity extends Monster {
     private int charmTicks;
     private Player charmer;
 
+    private boolean tamed;
+    private int fedTicks;
+
+    public boolean isTamed() {
+        return tamed;
+    }
+
+    public boolean isFed() {
+        return fedTicks > 0;
+    }
+
+    public void tame() {
+        tamed = true;
+        fedTicks = 0;
+        setTarget(null);
+        setPersistenceRequired();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Tamed", tamed);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        tamed = input.getBooleanOr("Tamed", false);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -60,6 +93,10 @@ public class AnacondaEntity extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide()) {
+            if (fedTicks > 0) fedTicks--;
+            if (tamed && getTarget() instanceof Player) setTarget(null);
+        }
         if (level().isClientSide() || charmTicks <= 0) return;
         setTarget(null);
         getNavigation().stop();
@@ -105,6 +142,7 @@ public class AnacondaEntity extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new EatMeatGoal());
         goalSelector.addGoal(1, new StalkGoal());
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, false));
         goalSelector.addGoal(3, new ClimbTreeGoal());
@@ -144,12 +182,61 @@ public class AnacondaEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        if (isCharmed()) return false;
+        if (isCharmed() || (tamed && target instanceof Player)) return false;
         boolean hit = super.doHurtTarget(level, target);
         if (hit && target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 3), this);
         }
         return hit;
+    }
+
+    // Carne jogada no chão: vai até ela, come e fica saciada por 30 segundos
+    private class EatMeatGoal extends Goal {
+        private ItemEntity meat;
+        private int chewing;
+
+        EatMeatGoal() {
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (tamed || isFed() || tickCount % 10 > 1) return false;
+            meat = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(16.0),
+                    item -> item.getItem().is(AnacondaMod.MEAT.get())).stream().findFirst().orElse(null);
+            return meat != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return meat != null && meat.isAlive() && !isFed();
+        }
+
+        @Override
+        public void start() {
+            chewing = 0;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            getLookControl().setLookAt(meat, 30.0F, 30.0F);
+            if (distanceToSqr(meat) > 6.0) {
+                getNavigation().moveTo(meat, 1.0);
+            } else {
+                getNavigation().stop();
+                if (++chewing >= 60) {
+                    meat.getItem().shrink(1);
+                    if (meat.getItem().isEmpty()) meat.discard();
+                    fedTicks = 600;
+                    meat = null;
+                }
+            }
+        }
     }
 
     // Ao ver a presa, fica 5 segundos à espreita antes de atacar

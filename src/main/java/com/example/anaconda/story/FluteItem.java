@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class FluteItem extends Item {
@@ -24,6 +25,18 @@ public class FluteItem extends Item {
 
         List<AnacondaEntity> snakes = Story.nearby(player, 24);
         if (snakes.isEmpty()) return InteractionResult.SUCCESS;
+
+        for (AnacondaEntity snake : snakes) {
+            if (snake.isTamed()) return InteractionResult.SUCCESS;
+            if (snake.isFed()) {
+                snake.tame();
+                ItemStack medallion = new ItemStack(AnacondaMod.MEDALLION.get());
+                if (!player.getInventory().add(medallion)) player.drop(medallion, false);
+                Story.say(player, "Ele abaixa a cabeça. Agora é seu. Algo cai da boca dele: um medalhão da Central.",
+                        ChatFormatting.GOLD);
+                return InteractionResult.SUCCESS;
+            }
+        }
 
         // Cada uso funciona por menos tempo: 8 s, 6,5 s, 5 s... até parar de funcionar
         int uses = player.getData(Story.FLUTE_USES.get());

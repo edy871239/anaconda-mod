@@ -147,6 +147,42 @@ public final class Ruins {
         chest(level, c.offset(-1, 1, -3), items);
     }
 
+    /** Laboratório escondido, liberado após 3 fotos. */
+    public static void lab(WorldGenLevel level, BlockPos c, RandomSource random) {
+        clear(level, c, 6, 6, Blocks.COBBLESTONE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState());
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                boolean wall = Math.abs(x) == 5 || Math.abs(z) == 5;
+                for (int y = 1; y <= 4; y++) {
+                    if (!wall || (z == 5 && Math.abs(x) <= 1 && y <= 3)) continue;
+                    set(level, c.offset(x, y, z), (y == 2 && (x + z) % 3 == 0 ? Blocks.GLASS
+                            : Blocks.SMOOTH_STONE).defaultBlockState());
+                }
+                // Teto desabado em parte
+                if (random.nextInt(5) != 0) set(level, c.offset(x, 5, z), Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+            }
+        }
+        // Tanque de contenção quebrado
+        for (int x = -3; x <= -1; x++) {
+            for (int z = -3; z <= -1; z++) {
+                set(level, c.offset(x, 1, z), Blocks.IRON_BLOCK.defaultBlockState());
+                for (int y = 2; y <= 3; y++) {
+                    if ((x != -2 || z != -2) && random.nextInt(3) != 0) set(level, c.offset(x, y, z), Blocks.GLASS.defaultBlockState());
+                }
+            }
+        }
+        set(level, c.offset(3, 1, -3), Blocks.BREWING_STAND.defaultBlockState());
+        set(level, c.offset(2, 1, -3), Blocks.CAULDRON.defaultBlockState());
+        set(level, c.offset(4, 1, 4), Blocks.COBWEB.defaultBlockState());
+        set(level, c.offset(-4, 1, 4), Blocks.SOUL_LANTERN.defaultBlockState());
+        set(level, c.offset(4, 1, -4), Blocks.SOUL_LANTERN.defaultBlockState());
+        blood(level, c.offset(0, 1, -1), random, 18);
+        chest(level, c.offset(1, 1, -4), book("Projeto Sucuri", "Laboratório da Central",
+                "Os Espécimes 1 a 14 foram criados neste tanque. O 15 foi o primeiro a quebrar o vidro.",
+                "As fotos não são para estudo. Servem para medir quanto ele cresceu depois de cada agente enviado.",
+                "Os agentes não são observadores. São a alimentação. Nenhum resgate está previsto."));
+    }
+
     /** Vila de pescadores atacada: palafitas quebradas, sangue e um píer. */
     public static void village(WorldGenLevel level, BlockPos c, RandomSource random) {
         int[][] houses = {{-8, -6}, {5, -7}, {-6, 5}};

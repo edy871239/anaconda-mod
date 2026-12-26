@@ -65,6 +65,7 @@ public class StoryEvents {
         if (player.tickCount % 40 != 0 || player.isSpectator()) return;
         ServerLevel level = (ServerLevel) player.level();
         buildCampIfClose(player, level);
+        buildLabIfClose(player, level);
         if (player.isCreative()) return;
 
         boolean close = !Story.nearby(player, 24).isEmpty();
@@ -91,6 +92,20 @@ public class StoryEvents {
                 AnacondaMod.ANACONDA.get().spawn(level, pos, EntitySpawnReason.EVENT);
             }
         }
+    }
+
+    private static void buildLabIfClose(ServerPlayer player, ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD || !Story.labUnlocked(player)
+                || player.getData(Story.LAB_BUILT.get())) return;
+        BlockPos lab = Story.lab(player);
+        double dx = lab.getX() - player.getX();
+        double dz = lab.getZ() - player.getZ();
+        if (dx * dx + dz * dz > 48 * 48 || !level.isLoaded(lab)) return;
+        BlockPos floor = new BlockPos(lab.getX(),
+                level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lab.getX(), lab.getZ()) - 1, lab.getZ());
+        Ruins.lab(level, floor, player.getRandom());
+        player.setData(Story.LAB.get(), floor);
+        player.setData(Story.LAB_BUILT.get(), true);
     }
 
     private static void buildCampIfClose(ServerPlayer player, ServerLevel level) {
