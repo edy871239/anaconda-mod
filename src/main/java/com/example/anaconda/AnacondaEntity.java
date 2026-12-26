@@ -1,4 +1,4 @@
-package com.example.anaconda;
+﻿package com.example.anaconda;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -36,7 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class AnacondaEntity extends Monster {
-    // Rastro usado só no cliente: o corpo passa por onde a cabeça passou
+    // Rastro usado sÃ³ no cliente: o corpo passa por onde a cabeÃ§a passou
     public final Deque<Vec3> trail = new ArrayDeque<>();
     public double travelled;
 
@@ -117,7 +117,7 @@ public class AnacondaEntity extends Monster {
         getNavigation().stop();
         setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
         if (--charmTicks == 0) {
-            // A música acabou: ataca com mais raiva
+            // A mÃºsica acabou: ataca com mais raiva
             entityData.set(CHARMED, false);
             addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 1));
             if (charmer != null && charmer.isAlive()) {
@@ -165,7 +165,7 @@ public class AnacondaEntity extends Monster {
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        // Só começa a caçar quando está escuro lá fora
+        // SÃ³ comeÃ§a a caÃ§ar quando estÃ¡ escuro lÃ¡ fora
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             @Override
             public boolean canUse() {
@@ -191,7 +191,7 @@ public class AnacondaEntity extends Monster {
             }
         } else if (tickCount % 40 == 0 && level().isBrightOutside()
                 && getTarget() != null && getTarget() != getLastHurtByMob()) {
-            setTarget(null); // amanheceu: desiste da caçada
+            setTarget(null); // amanheceu: desiste da caÃ§ada
         }
     }
 
@@ -205,7 +205,7 @@ public class AnacondaEntity extends Monster {
         return hit;
     }
 
-    // Carne jogada no chão: vai até ela, come e fica saciada por 30 segundos
+    // Carne jogada no chao: vai ate ela, come e fica saciada por 30 segundos
     private class EatMeatGoal extends Goal {
         private ItemEntity meat;
         private int chewing;
@@ -218,18 +218,26 @@ public class AnacondaEntity extends Monster {
         public boolean canUse() {
             if (tamed || isFed() || tickCount % 10 > 1) return false;
             meat = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(16.0),
-                    item -> item.getItem().is(AnacondaMod.MEAT.get())).stream().findFirst().orElse(null);
+                    item -> item.isAlive() && !item.getItem().isEmpty() && item.getItem().is(AnacondaMod.MEAT.get()))
+                    .stream().findFirst().orElse(null);
             return meat != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return meat != null && meat.isAlive() && !isFed();
+            return !tamed && !isFed() && meat != null && meat.isAlive() && !meat.getItem().isEmpty();
         }
 
         @Override
         public void start() {
             chewing = 0;
+        }
+
+        @Override
+        public void stop() {
+            meat = null;
+            chewing = 0;
+            getNavigation().stop();
         }
 
         @Override
@@ -239,24 +247,37 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void tick() {
+            if (meat == null || !meat.isAlive() || meat.getItem().isEmpty()) {
+                meat = null;
+                return;
+            }
             getLookControl().setLookAt(meat, 30.0F, 30.0F);
             if (distanceToSqr(meat) > 6.0) {
-                getNavigation().moveTo(meat, 1.0);
+                chewing = 0;
+                if (tickCount % 10 == 0) {
+                    getNavigation().moveTo(meat, 1.0);
+                }
             } else {
                 getNavigation().stop();
                 if (++chewing >= 60) {
-                    meat.getItem().shrink(1);
-                    if (meat.getItem().isEmpty()) meat.discard();
-                    fedTicks = 600;
+                    ItemEntity target = meat;
                     meat = null;
+                    chewing = 0;
+                    target.getItem().shrink(1);
+                    if (target.getItem().isEmpty()) {
+                        target.discard();
+                    } else {
+                        target.setItem(target.getItem().copy());
+                    }
+                    fedTicks = 600;
+                    getNavigation().stop();
                 }
             }
         }
     }
-
-    // Ao ver a presa, fica 5 segundos à espreita antes de atacar
+    // Ao ver a presa, fica 5 segundos Ã  espreita antes de atacar
     private class StalkGoal extends Goal {
-        private LivingEntity stalked; // presa que já foi espreitada
+        private LivingEntity stalked; // presa que jÃ¡ foi espreitada
         private int time;
 
         StalkGoal() {
@@ -296,7 +317,7 @@ public class AnacondaEntity extends Monster {
             LivingEntity target = getTarget();
             if (target == null) return;
             getLookControl().setLookAt(target, 30.0F, 30.0F);
-            // Longe: rasteja devagar. Perto: fica imóvel, observando
+            // Longe: rasteja devagar. Perto: fica imÃ³vel, observando
             if (distanceToSqr(target) > 144.0) getNavigation().moveTo(target, 0.5);
             else getNavigation().stop();
             if (--time <= 0) stalked = target;
@@ -309,7 +330,7 @@ public class AnacondaEntity extends Monster {
         private int time;
 
         ClimbTreeGoal() {
-            // Sem isto, o passeio aleatório troca o caminho no meio da subida
+            // Sem isto, o passeio aleatÃ³rio troca o caminho no meio da subida
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -349,7 +370,7 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void tick() {
-            // O caminho acaba no pé do tronco: continua empurrando contra ele para escalar
+            // O caminho acaba no pÃ© do tronco: continua empurrando contra ele para escalar
             if (getNavigation().isDone()) {
                 getMoveControl().setWantedPosition(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);
             }
