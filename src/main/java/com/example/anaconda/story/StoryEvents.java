@@ -2,6 +2,9 @@ package com.example.anaconda.story;
 
 import com.example.anaconda.AmazoniaRegion;
 import com.example.anaconda.AnacondaMod;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +30,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = AnacondaMod.MODID)
 public class StoryEvents {
+    // Quem já recebeu o aviso de que está sendo vigiado
+    private static final Set<UUID> WATCHED = new HashSet<>();
+
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -67,15 +73,14 @@ public class StoryEvents {
         if (player.isCreative()) return;
 
         boolean close = !Story.nearby(player, 24).isEmpty();
-        String tag = "anaconda_vigiado";
-        if (close && !player.getTags().contains(tag)) {
-            player.addTag(tag);
+        if (close && !WATCHED.contains(player.getUUID())) {
+            WATCHED.add(player.getUUID());
             Story.say(player, "Algo está te vigiando...", ChatFormatting.DARK_RED);
             level.playSound(null, player.blockPosition(), SoundEvents.AMBIENT_CAVE.value(),
                     SoundSource.HOSTILE, 1.0F, 0.6F);
             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
         } else if (!close && Story.nearby(player, 40).isEmpty()) {
-            player.removeTag(tag);
+            WATCHED.remove(player.getUUID());
         }
 
         // Só existe um Espécime 15: ele surge à noite, pelas costas de quem entra no habitat
