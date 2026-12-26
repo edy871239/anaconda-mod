@@ -1,1 +1,47 @@
-{"flauta": {"sounds": ["anaconda:flauta"]}}
+{
+  "flauta": {
+    "sounds": [
+      "anaconda:flauta"
+    ]
+  },
+  "musica": {
+    "sounds": [
+      {
+        "name": "anaconda:musica",
+        "stream": true
+      }
+    ]
+  },
+  "coracao": {
+    "sounds": [
+      {
+        "name": "anaconda:coracao",
+        "stream": false
+      }
+    ]
+  },
+  "sibilo": {
+    "sounds": [
+      {
+        "name": "anaconda:sibilo",
+        "stream": false
+      }
+    ]
+  },
+  "engolir": {
+    "sounds": [
+      {
+        "name": "anaconda:engolir",
+        "stream": false
+      }
+    ]
+  },
+  "helicoptero": {
+    "sounds": [
+      {
+        "name": "anaconda:helicoptero",
+        "stream": false
+      }
+    ]
+  }
+}

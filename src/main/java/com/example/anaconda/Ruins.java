@@ -183,6 +183,22 @@ public final class Ruins {
                 "Os agentes não são observadores. São a alimentação. Nenhum resgate está previsto."));
     }
 
+    /** Base da Central, alvo da vingança. */
+    public static void central(WorldGenLevel level, BlockPos c) {
+        clear(level, c, 8, 10, Blocks.COBBLESTONE.defaultBlockState(), Blocks.SMOOTH_STONE.defaultBlockState());
+        for (int x = -7; x <= 7; x++) {
+            for (int z = -7; z <= 7; z++) {
+                if (Math.abs(x) != 7 && Math.abs(z) != 7) continue;
+                boolean tower = Math.abs(x) == 7 && Math.abs(z) == 7;
+                for (int y = 1; y <= (tower ? 8 : 5); y++) {
+                    set(level, c.offset(x, y, z), (tower || y == 5 ? Blocks.IRON_BLOCK
+                            : y == 3 ? Blocks.GLASS : Blocks.SMOOTH_STONE).defaultBlockState());
+                }
+                if (tower) set(level, c.offset(x, 9, z), Blocks.LANTERN.defaultBlockState());
+            }
+        }
+    }
+
     /** Vila de pescadores atacada: palafitas quebradas, sangue e um píer. */
     public static void village(WorldGenLevel level, BlockPos c, RandomSource random) {
         int[][] houses = {{-8, -6}, {5, -7}, {-6, 5}};

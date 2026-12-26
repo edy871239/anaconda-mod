@@ -14,5 +14,7 @@
   "item.anaconda.carne_de_capivara": "Carne de Capivara",
   "item.anaconda.medalhao_da_central": "Medalhão da Central",
   "item.anaconda.capivara_spawn_egg": "Ovo de Capivara",
-  "entity.anaconda.capivara": "Capivara"
+  "entity.anaconda.capivara": "Capivara",
+  "item.anaconda.sinalizador": "Sinalizador",
+  "entity.anaconda.helicoptero": "Helicóptero"
 }

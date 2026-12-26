@@ -1,6 +1,9 @@
 package com.example.anaconda.story;
 
+import com.example.anaconda.AnacondaMod;
 import net.minecraft.ChatFormatting;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +24,17 @@ public class ReactorItem extends Item {
 
         int photos = player.getData(Story.PHOTOS.get());
         int sent = player.getData(Story.SENT.get());
+
+        // Dentro do laboratório, o reator transmite a verdade
+        if (player instanceof ServerPlayer server && player.getData(Story.LAB_BUILT.get())
+                && player.blockPosition().closerThan(player.getData(Story.LAB.get()), 8.0)) {
+            Cutscenes.title(server, "FINAL: A VERDADE", "Os arquivos foram transmitidos. O mundo agora sabe.");
+            return InteractionResult.SUCCESS;
+        }
+        // Missão já cumprida: garante que o jogador tenha o sinalizador
+        if (sent >= Story.GOAL && !player.getInventory().contains(new ItemStack(AnacondaMod.FLARE.get()))) {
+            player.getInventory().add(new ItemStack(AnacondaMod.FLARE.get()));
+        }
         if (photos == 0) {
             Story.say(player, "[Central] Nada para receber. Precisamos de imagens. (" + sent + "/" + Story.GOAL + ")",
                     ChatFormatting.YELLOW);
@@ -39,8 +53,9 @@ public class ReactorItem extends Item {
                     ChatFormatting.YELLOW);
         }
         if (sent < Story.GOAL && total >= Story.GOAL) {
-            Story.say(player, "[Central] Missão cumprida. O resgate... foi cancelado. Sinto muito.",
+            Story.say(player, "[Central] Missão cumprida. O resgate foi cancelado... mas sobrou um sinalizador na sua mochila.",
                     ChatFormatting.DARK_RED);
+            player.getInventory().add(new ItemStack(AnacondaMod.FLARE.get()));
         }
         return InteractionResult.SUCCESS;
     }

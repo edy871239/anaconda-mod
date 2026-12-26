@@ -45,6 +45,8 @@ public class StoryEvents {
         player.setData(Story.CAMP.get(), floor.offset((int) (Math.cos(angle) * 180), 0, (int) (Math.sin(angle) * 180)));
         player.teleportTo(x + 0.5, floor.getY() + 1, z + 0.5);
 
+        Cutscenes.intro(player, floor);
+
         give(player, new ItemStack(AnacondaMod.CAMERA.get()));
         give(player, new ItemStack(AnacondaMod.REACTOR.get()));
         give(player, new ItemStack(AnacondaMod.LOCATOR.get()));
@@ -66,6 +68,21 @@ public class StoryEvents {
         ServerLevel level = (ServerLevel) player.level();
         buildCampIfClose(player, level);
         buildLabIfClose(player, level);
+        if (Cutscenes.busy(player)) return;
+        if (level.dimension() == Level.OVERWORLD && player.getData(Story.TAMED.get())
+                && !player.getData(Story.CENTRAL_DONE.get())) {
+            BlockPos central = Story.central(player);
+            double dx = central.getX() - player.getX();
+            double dz = central.getZ() - player.getZ();
+            if (dx * dx + dz * dz < 48 * 48 && level.isLoaded(central)) {
+                BlockPos floor = new BlockPos(central.getX(), level.getHeight(
+                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, central.getX(), central.getZ()) - 1, central.getZ());
+                Ruins.central(level, floor);
+                player.setData(Story.CENTRAL_DONE.get(), true);
+                Cutscenes.revenge(player, floor);
+                return;
+            }
+        }
         if (player.isCreative()) return;
 
         boolean close = !Story.nearby(player, 24).isEmpty();

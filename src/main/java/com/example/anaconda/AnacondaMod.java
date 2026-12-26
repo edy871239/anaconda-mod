@@ -11,6 +11,7 @@ import com.example.anaconda.story.ReactorItem;
 import com.example.anaconda.story.Story;
 import com.example.anaconda.story.ChooseTargetPayload;
 import com.example.anaconda.story.FluteItem;
+import com.example.anaconda.story.FlareItem;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -51,6 +52,12 @@ public class AnacondaMod {
             ENTITIES.registerEntityType("capivara", CapybaraEntity::new, MobCategory.CREATURE,
                     builder -> builder.sized(0.8F, 0.9F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<HelicopterEntity>> HELICOPTER =
+            ENTITIES.registerEntityType("helicoptero", HelicopterEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(1.6F, 0.6F).clientTrackingRange(12).updateInterval(1));
+    public static final DeferredItem<FlareItem> FLARE =
+            ITEMS.registerItem("sinalizador", FlareItem::new, properties -> properties.stacksTo(1));
+
     public static final DeferredItem<SpawnEggItem> CAPYBARA_EGG =
             ITEMS.registerItem("capivara_spawn_egg", SpawnEggItem::new,
                     properties -> properties.spawnEgg(CAPIVARA.get()));
@@ -76,6 +83,17 @@ public class AnacondaMod {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final Supplier<SoundEvent> FLUTE_SOUND = SOUNDS.register("flauta",
             () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "flauta")));
+
+    public static final Supplier<SoundEvent> MUSIC_SOUND = sound("musica");
+    public static final Supplier<SoundEvent> HEART_SOUND = sound("coracao");
+    public static final Supplier<SoundEvent> HISS_SOUND = sound("sibilo");
+    public static final Supplier<SoundEvent> SWALLOW_SOUND = sound("engolir");
+    public static final Supplier<SoundEvent> HELICOPTER_SOUND = sound("helicoptero");
+
+    private static Supplier<SoundEvent> sound(String name) {
+        return SOUNDS.register(name,
+                () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, name)));
+    }
 
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
 
@@ -121,6 +139,7 @@ public class AnacondaMod {
     private void addAttributes(EntityAttributeCreationEvent event) {
         event.put(ANACONDA.get(), AnacondaEntity.createAttributes().build());
         event.put(CAPIVARA.get(), CapybaraEntity.createAttributes().build());
+        event.put(HELICOPTER.get(), HelicopterEntity.createAttributes().build());
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {

@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 public class AnacondaRenderer extends MobRenderer<AnacondaEntity, AnacondaRenderState, AnacondaModel> {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(AnacondaMod.MODID, "textures/entity/anaconda.png");
-    private static final float SIZE = 1.5F;
+    private static final float SIZE = 1.8F;
     private static final double SEGMENT = 10.0 * SIZE / 16.0; // comprimento em blocos
 
     public AnacondaRenderer(EntityRendererProvider.Context context) {
@@ -70,6 +70,7 @@ public class AnacondaRenderer extends MobRenderer<AnacondaEntity, AnacondaRender
             state.joints[i][2] = (float) (offset.x * sin - offset.z * cos) * scale;
         }
         state.charmed = entity.isCharmed();
+        state.swallow = entity.getSwallowTicks();
         if (state.charmed) raise(state);
     }
 

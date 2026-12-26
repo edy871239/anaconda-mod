@@ -45,6 +45,15 @@ public class Story {
     public static final Supplier<AttachmentType<Boolean>> LAB_BUILT = ATTACHMENTS.register("lab_built",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
 
+    public static final Supplier<AttachmentType<Boolean>> TAMED = ATTACHMENTS.register("tamed",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Boolean>> CENTRAL_DONE = ATTACHMENTS.register("central_done",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
+
+    public static BlockPos central(Player player) {
+        return player.getData(CABIN.get()).offset(500, 0, -400);
+    }
+
     public static boolean labUnlocked(Player player) {
         return player.getData(PHOTOS.get()) + player.getData(SENT.get()) >= 3;
     }

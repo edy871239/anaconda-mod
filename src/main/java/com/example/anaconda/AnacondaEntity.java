@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -44,6 +45,8 @@ public class AnacondaEntity extends Monster {
     private int charmTicks;
     private Player charmer;
 
+    private static final EntityDataAccessor<Integer> SWALLOW =
+            SynchedEntityData.defineId(AnacondaEntity.class, EntityDataSerializers.INT);
     private boolean tamed;
     private int fedTicks;
 
@@ -53,6 +56,14 @@ public class AnacondaEntity extends Monster {
 
     public boolean isFed() {
         return fedTicks > 0;
+    }
+
+    public int getSwallowTicks() {
+        return entityData.get(SWALLOW);
+    }
+
+    public void swallow() {
+        entityData.set(SWALLOW, 1);
     }
 
     public void tame() {
@@ -78,6 +89,7 @@ public class AnacondaEntity extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CHARMED, false);
+        builder.define(SWALLOW, 0);
     }
 
     public boolean isCharmed() {
@@ -94,6 +106,9 @@ public class AnacondaEntity extends Monster {
     public void aiStep() {
         super.aiStep();
         if (!level().isClientSide()) {
+            // Barriga cheia por 2 minutos
+            int swallow = getSwallowTicks();
+            if (swallow > 0) entityData.set(SWALLOW, swallow < 2400 ? swallow + 1 : 0);
             if (fedTicks > 0) fedTicks--;
             if (tamed && getTarget() instanceof Player) setTarget(null);
         }
@@ -267,6 +282,7 @@ public class AnacondaEntity extends Monster {
         @Override
         public void start() {
             time = 100; // 5 segundos
+            level().playSound(null, blockPosition(), AnacondaMod.HISS_SOUND.get(), SoundSource.HOSTILE, 1.5F, 1.0F);
             getNavigation().stop();
         }
 

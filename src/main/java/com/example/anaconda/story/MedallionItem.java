@@ -17,8 +17,8 @@ public class MedallionItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        BlockPos cabin = player.getData(Story.CABIN.get());
-        Story.say(player, "A Central fica em X " + (cabin.getX() + 500) + ", Z " + (cabin.getZ() - 400)
+        BlockPos central = Story.central(player);
+        Story.say(player, "A Central fica em X " + central.getX() + ", Z " + central.getZ()
                 + ". Eles vão pagar.", ChatFormatting.GOLD);
         return InteractionResult.SUCCESS;
     }

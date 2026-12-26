@@ -30,6 +30,7 @@ public class FluteItem extends Item {
             if (snake.isTamed()) return InteractionResult.SUCCESS;
             if (snake.isFed()) {
                 snake.tame();
+                player.setData(Story.TAMED.get(), true);
                 ItemStack medallion = new ItemStack(AnacondaMod.MEDALLION.get());
                 if (!player.getInventory().add(medallion)) player.drop(medallion, false);
                 Story.say(player, "Ele abaixa a cabeça. Agora é seu. Algo cai da boca dele: um medalhão da Central.",

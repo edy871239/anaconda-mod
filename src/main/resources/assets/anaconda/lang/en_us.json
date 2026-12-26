@@ -14,5 +14,7 @@
   "item.anaconda.carne_de_capivara": "Capybara Meat",
   "item.anaconda.medalhao_da_central": "Central Medallion",
   "item.anaconda.capivara_spawn_egg": "Capybara Spawn Egg",
-  "entity.anaconda.capivara": "Capybara"
+  "entity.anaconda.capivara": "Capybara",
+  "item.anaconda.sinalizador": "Flare",
+  "entity.anaconda.helicoptero": "Helicopter"
 }
