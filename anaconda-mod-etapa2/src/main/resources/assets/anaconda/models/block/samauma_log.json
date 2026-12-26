@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "anaconda:block/samauma_log_top",
+    "side": "anaconda:block/samauma_log"
+  }
+}
