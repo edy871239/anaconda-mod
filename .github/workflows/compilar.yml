@@ -1,0 +1,25 @@
+name: compilar
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Montar e compilar
+        run: |
+          git clone --depth 1 https://github.com/NeoForgeMDKs/MDK-26.2-ModDevGradle mdk
+          rm -rf mdk/src/main/java/com/example/examplemod
+          cp -r src/. mdk/src/
+          cd mdk
+          sed -i 's/^mod_id=.*/mod_id=anaconda/; s/^mod_group_id=.*/mod_group_id=com.example.anaconda/' gradle.properties
+          printf '\nrepositories { maven { url = "https://cursemaven.com" } }\ndependencies { implementation "curse.maven:terrablender-neoforge-940057:8384516" }\n' >> build.gradle
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-anaconda
+          path: mdk/build/libs/*.jar
