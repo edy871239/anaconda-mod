@@ -1,4 +1,4 @@
-﻿package com.example.anaconda;
+package com.example.anaconda;
 
 import com.example.anaconda.story.Story;
 import com.example.anaconda.story.StoryEvents;
