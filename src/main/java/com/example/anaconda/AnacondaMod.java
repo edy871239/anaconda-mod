@@ -90,6 +90,9 @@ public class AnacondaMod {
     public static final Supplier<SoundEvent> SWALLOW_SOUND = sound("engolir");
     public static final Supplier<SoundEvent> HELICOPTER_SOUND = sound("helicoptero");
 
+    public static final Supplier<SoundEvent> AMBIENT_TERROR = sound("terror_ambiente");
+    public static final Supplier<SoundEvent> CHASE_TERROR = sound("terror_caca");
+
     private static Supplier<SoundEvent> sound(String name) {
         return SOUNDS.register(name,
                 () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, name)));

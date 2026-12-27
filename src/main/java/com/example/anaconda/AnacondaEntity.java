@@ -239,6 +239,7 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void tick() {
+            if (meat == null || !meat.isAlive()) return; // evita o crash depois de comer
             getLookControl().setLookAt(meat, 30.0F, 30.0F);
             if (distanceToSqr(meat) > 6.0) {
                 getNavigation().moveTo(meat, 1.0);
@@ -307,6 +308,7 @@ public class AnacondaEntity extends Monster {
     private class ClimbTreeGoal extends Goal {
         private BlockPos branch;
         private int time;
+        private Vec3 lastSpot = Vec3.ZERO;
 
         ClimbTreeGoal() {
             // Sem isto, o passeio aleatório troca o caminho no meio da subida
@@ -333,6 +335,7 @@ public class AnacondaEntity extends Monster {
         @Override
         public void start() {
             time = 200;
+            lastSpot = position();
             getNavigation().moveTo(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);
         }
 
@@ -349,6 +352,11 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void tick() {
+            // Não avançou em 2 segundos: desiste, para não ficar girando
+            if (time % 40 == 0) {
+                if (position().distanceToSqr(lastSpot) < 0.6) time = 0;
+                lastSpot = position();
+            }
             // O caminho acaba no pé do tronco: continua empurrando contra ele para escalar
             if (getNavigation().isDone()) {
                 getMoveControl().setWantedPosition(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);

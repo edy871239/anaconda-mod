@@ -7,6 +7,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.network.Filterable;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -67,6 +69,45 @@ public final class Ruins {
         };
     }
 
+    /** Altura do chão de verdade: ignora árvores e usa a mediana da área. */
+    public static BlockPos ground(WorldGenLevel level, int x, int z, int radius) {
+        int[] heights = new int[9];
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) heights[n++] = top(level, x + dx * radius, z + dz * radius);
+        }
+        Arrays.sort(heights);
+        return new BlockPos(x, heights[4], z);
+    }
+
+    private static int top(WorldGenLevel level, int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(
+                x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        for (int i = 0; i < 48; i++) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.isAir() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) break;
+            pos.move(Direction.DOWN);
+        }
+        return pos.getY();
+    }
+
+    // Alicerce que desce até terreno firme, sem deixar a construção flutuando
+    private static void support(WorldGenLevel level, BlockPos from, BlockState state) {
+        BlockPos pos = from;
+        for (int i = 0; i < 12; i++) {
+            BlockState here = level.getBlockState(pos);
+            if (!here.isAir() && here.getFluidState().isEmpty() && !here.canBeReplaced()) return;
+            set(level, pos, state);
+            pos = pos.below();
+        }
+    }
+
+    private static void lamp(WorldGenLevel level, BlockPos base) {
+        set(level, base.above(1), Blocks.SPRUCE_FENCE.defaultBlockState());
+        set(level, base.above(2), Blocks.SPRUCE_FENCE.defaultBlockState());
+        set(level, base.above(3), Blocks.LANTERN.defaultBlockState());
+    }
+
     public static void chest(WorldGenLevel level, BlockPos pos, ItemStack... items) {
         set(level, pos, Blocks.CHEST.defaultBlockState());
         if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
@@ -113,6 +154,10 @@ public final class Ruins {
         }
         for (int x : new int[] {-4, -2, 2, 4}) set(level, c.offset(x, 1, 6), Blocks.SPRUCE_FENCE.defaultBlockState());
         set(level, c.offset(-4, 2, 6), Blocks.LANTERN.defaultBlockState());
+        // Caminho iluminado na entrada
+        for (int z = 7; z <= 9; z++) set(level, c.offset(0, 0, z), Blocks.GRAVEL.defaultBlockState());
+        lamp(level, c.offset(-2, 0, 8));
+        lamp(level, c.offset(2, 0, 8));
         // Interior: estante, mesa, cama de campanha, lareira
         for (int x = -3; x <= -1; x++) {
             set(level, c.offset(x, 1, -3), Blocks.BOOKSHELF.defaultBlockState());
@@ -152,6 +197,13 @@ public final class Ruins {
         set(level, c.offset(1, 1, -3), Blocks.CRAFTING_TABLE.defaultBlockState());
         set(level, c.offset(4, 1, 3), Blocks.COBWEB.defaultBlockState());
         set(level, c.offset(-4, 1, 3), Blocks.SOUL_LANTERN.defaultBlockState());
+        for (int x : new int[] {-5, 5}) {
+            for (int z : new int[] {-5, 5}) lamp(level, c.offset(x, 0, z));
+        }
+        for (int z = 2; z <= 6; z++) set(level, c.offset(0, 0, z), Blocks.GRAVEL.defaultBlockState());
+        for (int side : new int[] {-3, 3}) {
+            for (int z : new int[] {-3, 0}) set(level, c.offset(side, 3, z), Blocks.SPRUCE_FENCE.defaultBlockState());
+        }
         blood(level, c.offset(2, 1, -1), random, 9);
         ItemStack[] items = Arrays.copyOf(extra, extra.length + 1);
         items[extra.length] = randomDiary(random);
@@ -171,6 +223,15 @@ public final class Ruins {
                 }
                 // Teto desabado em parte
                 if (random.nextInt(5) != 0) set(level, c.offset(x, 5, z), Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+            }
+        }
+        // Pilares e piso em quadrados
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                if ((x + z) % 2 == 0) set(level, c.offset(x, 0, z), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                if (Math.abs(x) == 5 && (Math.abs(z) == 5 || z == 0) || Math.abs(z) == 5 && Math.abs(x) == 2) {
+                    for (int y = 1; y <= 5; y++) set(level, c.offset(x, y, z), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                }
             }
         }
         // Tanque de contenção quebrado
@@ -208,6 +269,17 @@ public final class Ruins {
                 if (tower) set(level, c.offset(x, 9, z), Blocks.LANTERN.defaultBlockState());
             }
         }
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -6; z <= 6; z++) {
+                if (x % 3 == 0 || z % 3 == 0) set(level, c.offset(x, 0, z), Blocks.POLISHED_ANDESITE.defaultBlockState());
+            }
+        }
+        // Portão e mesa de comando
+        for (int x = -1; x <= 1; x++) {
+            for (int y = 1; y <= 3; y++) set(level, c.offset(x, y, 7), Blocks.AIR.defaultBlockState());
+            set(level, c.offset(x, 1, -4), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        }
+        set(level, c.offset(0, 2, -4), Blocks.LANTERN.defaultBlockState());
     }
 
     /** Vila de pescadores atacada: palafitas quebradas, sangue e um píer. */
@@ -225,9 +297,20 @@ public final class Ruins {
                         set(level, base.offset(x, y, z), !edge || hole ? Blocks.AIR.defaultBlockState()
                                 : (corner ? Blocks.SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState());
                     }
-                    if (random.nextInt(4) != 0) set(level, base.offset(x, 5, z), Blocks.SPRUCE_SLAB.defaultBlockState());
                     if (corner) {
-                        for (int y = 0; y >= -5; y--) set(level, base.offset(x, y, z), Blocks.SPRUCE_LOG.defaultBlockState());
+                        support(level, base.offset(x, 0, z), Blocks.SPRUCE_LOG.defaultBlockState());
+                    }
+                }
+            }
+            for (int x = -4; x <= 4; x++) {
+                int y = 5 + (4 - Math.abs(x)) / 2;
+                for (int z = -4; z <= 4; z++) {
+                    if (random.nextInt(9) != 0) set(level, base.offset(x, y, z), x == 0
+                            ? Blocks.DARK_OAK_PLANKS.defaultBlockState()
+                            : Blocks.DARK_OAK_STAIRS.defaultBlockState()
+                                    .setValue(StairBlock.FACING, x < 0 ? Direction.EAST : Direction.WEST));
+                    if (Math.abs(z) == 3 && Math.abs(x) <= 3) {
+                        for (int fill = 5; fill < y; fill++) set(level, base.offset(x, fill, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
                     }
                 }
             }
@@ -245,7 +328,8 @@ public final class Ruins {
             if (z == 8 || z == 9) continue;
             for (int x = 7; x <= 8; x++) set(level, c.offset(x, 1, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
             if (z % 4 == 0) {
-                for (int y = 0; y >= -5; y--) set(level, c.offset(7, y, z), Blocks.SPRUCE_LOG.defaultBlockState());
+                support(level, c.offset(7, 0, z), Blocks.SPRUCE_LOG.defaultBlockState());
+                lamp(level, c.offset(8, 1, z));
             }
         }
         for (int z = -1; z <= 7; z++) blood(level, c.offset(7, 2, z), random, 2);
@@ -265,7 +349,7 @@ public final class Ruins {
     private static void clear(WorldGenLevel level, BlockPos c, int radius, int height, BlockState under, BlockState top) {
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius + 1; z++) {
-                for (int y = -4; y < 0; y++) set(level, c.offset(x, y, z), under);
+                support(level, c.offset(x, -1, z), under);
                 set(level, c.offset(x, 0, z), top);
                 for (int y = 1; y <= height; y++) set(level, c.offset(x, y, z), Blocks.AIR.defaultBlockState());
             }

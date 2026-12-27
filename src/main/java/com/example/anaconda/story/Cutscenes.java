@@ -14,6 +14,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -96,6 +100,8 @@ public class Cutscenes {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        AMBIENT_AT.remove(player.getUUID());
+        CHASE_AT.remove(player.getUUID());
         Scene scene = SCENES.remove(player.getUUID());
         if (scene != null) finish(player, scene);
     }
@@ -158,6 +164,17 @@ public class Cutscenes {
 
     private static boolean tickIntro(ServerPlayer player, Scene scene) {
         Vec3 sky = scene.spot.add(70, 30, 40);
+        if (scene.tick == 2) {
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, false, false));
+            title(player, "40 dias sem contato", "A Central enviou mais um agente. Você.");
+            sound(player, AnacondaMod.AMBIENT_TERROR.get(), 1.0F);
+        }
+        if (scene.tick == 110) title(player, "Catorze morreram", "O décimo quinto escapou.");
+        if (scene.tick == 190) title(player, "Não faça barulho", "A mata está quieta demais.");
+        if (scene.tick == 300) {
+            sound(player, AnacondaMod.HISS_SOUND.get(), 2.5F);
+            title(player, "Ele sabe que você chegou", "");
+        }
         if (scene.tick == 20) {
             scene.heli = spawnHeli(player, sky);
             if (scene.heli == null) return true;
@@ -237,15 +254,36 @@ public class Cutscenes {
         return scene.tick >= 260;
     }
 
-    // Música e batidas do coração
+    private static final Map<UUID, Integer> AMBIENT_AT = new HashMap<>();
+    private static final Map<UUID, Integer> CHASE_AT = new HashMap<>();
+
+    // Trilha de terror e batidas do coração
     private static void soundtrack(ServerPlayer player) {
         if (player.isSpectator()) return;
         ServerLevel level = (ServerLevel) player.level();
-        if (player.tickCount % 960 == 100 && level.getBiome(player.blockPosition()).is(AmazoniaRegion.AMAZONIA)) {
-            sound(player, AnacondaMod.MUSIC_SOUND.get(), 0.7F);
+        UUID id = player.getUUID();
+        int now = player.tickCount;
+        boolean hunted = now % 10 == 0 ? Story.nearby(player, 28).stream().anyMatch(s -> !s.isTamed())
+                : CHASE_AT.getOrDefault(id, 0) > now;
+        if (hunted) {
+            if (CHASE_AT.getOrDefault(id, 0) <= now) {
+                stop(player, "terror_ambiente");
+                AMBIENT_AT.remove(id);
+                sound(player, AnacondaMod.CHASE_TERROR.get(), 1.0F);
+                CHASE_AT.put(id, now + 240); // 12 s
+            }
+        } else if (now % 20 == 0 && CHASE_AT.getOrDefault(id, 0) <= now && AMBIENT_AT.getOrDefault(id, 0) <= now
+                && (level.isDarkOutside() || level.getBiome(player.blockPosition()).is(AmazoniaRegion.AMAZONIA))) {
+            sound(player, AnacondaMod.AMBIENT_TERROR.get(), 0.8F);
+            AMBIENT_AT.put(id, now + 800); // 40 s
         }
-        if (player.tickCount % 25 == 0 && Story.nearby(player, 16).stream().anyMatch(snake -> !snake.isTamed())) {
+        if (now % 25 == 0 && Story.nearby(player, 16).stream().anyMatch(snake -> !snake.isTamed())) {
             sound(player, AnacondaMod.HEART_SOUND.get(), 1.0F);
         }
+    }
+
+    private static void stop(ServerPlayer player, String name) {
+        player.connection.send(new ClientboundStopSoundPacket(
+                Identifier.fromNamespaceAndPath(AnacondaMod.MODID, name), SoundSource.AMBIENT));
     }
 }

@@ -37,7 +37,7 @@ public class StoryEvents {
         ServerLevel level = (ServerLevel) player.level();
         int x = player.getBlockX();
         int z = player.getBlockZ();
-        BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        BlockPos floor = Ruins.ground(level, x, z, 4);
         Ruins.cabin(level, floor);
         player.setData(Story.CABIN.get(), floor);
         // O acampamento fica a 180 blocos, em direção aleatória; é montado quando o jogador chega perto
@@ -76,8 +76,7 @@ public class StoryEvents {
             double dx = central.getX() - player.getX();
             double dz = central.getZ() - player.getZ();
             if (dx * dx + dz * dz < 48 * 48 && level.isLoaded(central)) {
-                BlockPos floor = new BlockPos(central.getX(), level.getHeight(
-                        Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, central.getX(), central.getZ()) - 1, central.getZ());
+                BlockPos floor = Ruins.ground(level, central.getX(), central.getZ(), 7);
                 Ruins.central(level, floor);
                 player.setData(Story.CENTRAL_DONE.get(), true);
                 Cutscenes.revenge(player, floor);
@@ -119,8 +118,7 @@ public class StoryEvents {
         double dx = lab.getX() - player.getX();
         double dz = lab.getZ() - player.getZ();
         if (dx * dx + dz * dz > 48 * 48 || !level.isLoaded(lab)) return;
-        BlockPos floor = new BlockPos(lab.getX(),
-                level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lab.getX(), lab.getZ()) - 1, lab.getZ());
+        BlockPos floor = Ruins.ground(level, lab.getX(), lab.getZ(), 5);
         Ruins.lab(level, floor, player.getRandom());
         player.setData(Story.LAB.get(), floor);
         player.setData(Story.LAB_BUILT.get(), true);
@@ -134,8 +132,7 @@ public class StoryEvents {
         double dz = camp.getZ() - player.getZ();
         if (dx * dx + dz * dz > 48 * 48 || !level.isLoaded(camp)) return;
 
-        BlockPos floor = new BlockPos(camp.getX(),
-                level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.getX(), camp.getZ()) - 1, camp.getZ());
+        BlockPos floor = Ruins.ground(level, camp.getX(), camp.getZ(), 4);
         Ruins.camp(level, floor, player.getRandom(), new ItemStack(AnacondaMod.FLUTE.get()));
 
         player.setData(Story.CAMP.get(), floor);

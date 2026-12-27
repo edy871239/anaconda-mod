@@ -29,8 +29,11 @@ public class LocatorScreen extends Screen {
     }
 
     public static void open() {
-        target = BlockPos.ZERO;
         Minecraft.getInstance().setScreenAndShow(new LocatorScreen());
+    }
+
+    public static BlockPos target() {
+        return target;
     }
 
     public static void point(BlockPos pos) {

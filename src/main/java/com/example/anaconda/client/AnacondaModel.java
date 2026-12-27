@@ -14,12 +14,14 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
 
     private final ModelPart head;
     private final ModelPart tongue;
+    private final ModelPart jaw;
     private final ModelPart[] body = new ModelPart[SEGMENTS];
 
     public AnacondaModel(ModelPart root) {
         super(root);
         head = root.getChild("head");
         tongue = head.getChild("tongue");
+        jaw = head.getChild("jaw");
         for (int i = 0; i < SEGMENTS; i++) {
             body[i] = root.getChild("body" + i);
         }
@@ -41,7 +43,35 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
         head.addOrReplaceChild("fangs",
                 CubeListBuilder.create()
                         .texOffs(48, 48).addBox(-5, 0, -13, 1, 4, 1)
-                        .texOffs(48, 48).addBox(4, 0, -13, 1, 4, 1),
+                        .texOffs(48, 48).addBox(4, 0, -13, 1, 4, 1)
+                        .texOffs(48, 48).addBox(-6, 0, -9, 1, 2, 1)
+                        .texOffs(48, 48).addBox(5, 0, -9, 1, 2, 1),
+                PartPose.ZERO);
+        PartDefinition jaw = head.addOrReplaceChild("jaw",
+                CubeListBuilder.create()
+                        .texOffs(0, 64).addBox(-6, 0, -13, 12, 2, 13)
+                        .texOffs(48, 48).addBox(-5, -2, -12, 1, 2, 1)
+                        .texOffs(48, 48).addBox(4, -2, -12, 1, 2, 1)
+                        .texOffs(48, 48).addBox(-2, -1, -13, 1, 1, 1)
+                        .texOffs(48, 48).addBox(1, -1, -13, 1, 1, 1),
+                PartPose.ZERO);
+        // Fileiras de dentes: em cima (na cabeça) e embaixo (na mandíbula)
+        CubeListBuilder upper = CubeListBuilder.create();
+        CubeListBuilder lower = CubeListBuilder.create();
+        for (int z = -12; z <= -3; z += 2) {
+            upper.texOffs(48, 48).addBox(-6.8F, 0, z, 1, 2, 1).addBox(5.8F, 0, z, 1, 2, 1);
+            lower.texOffs(48, 48).addBox(-6, -2, z + 1, 1, 2, 1).addBox(5, -2, z + 1, 1, 2, 1);
+        }
+        for (int x = -4; x <= 3; x += 2) {
+            upper.texOffs(48, 48).addBox(x, 0, -14, 1, 2, 1);
+            lower.texOffs(48, 48).addBox(x + 0.5F, -2, -13, 1, 2, 1);
+        }
+        head.addOrReplaceChild("upper_teeth", upper, PartPose.ZERO);
+        jaw.addOrReplaceChild("lower_teeth", lower, PartPose.ZERO);
+        head.addOrReplaceChild("horns",
+                CubeListBuilder.create()
+                        .texOffs(50, 8).addBox(-7.5F, -10, -10, 2, 2, 4)
+                        .texOffs(50, 8).addBox(5.5F, -10, -10, 2, 2, 4),
                 PartPose.ZERO);
         head.addOrReplaceChild("tongue",
                 CubeListBuilder.create().texOffs(16, 48).addBox(-1, -3, -20, 2, 1, 6),
@@ -53,10 +83,11 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
             int height = i < 8 ? 10 : 10 - (i - 7);
             root.addOrReplaceChild("body" + i,
                     CubeListBuilder.create().texOffs(0, 0)
-                            .addBox(-width / 2.0F, -height, -1, width, height, (int) LENGTH + 2),
+                            .addBox(-width / 2.0F, -height, -1, width, height, (int) LENGTH + 2)
+                            .texOffs(50, 0).addBox(-0.5F, -height - 3, 3, 1, 3, 4),
                     PartPose.offset(0, 24, -8 + i * LENGTH));
         }
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 64, 96);
     }
 
     @Override
@@ -72,10 +103,18 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
             body[i].yRot = (float) Math.atan2(dx, dz);
             body[i].xRot = (float) Math.atan2(-dy, Math.sqrt(dx * dx + dz * dz));
         }
-        head.setPos(joints[0][0], joints[0][1] - 1.0F, joints[0][2]);
+        head.setPos(joints[0][0], joints[0][1] - 2.5F, joints[0][2]);
 
         head.yRot = state.yRot * ((float) Math.PI / 180.0F) * 0.6F;
         head.xRot = body[0].xRot + state.xRot * ((float) Math.PI / 180.0F) * 0.6F;
+        // Atacando: mordidas rápidas. Calma: abre e fecha devagar de vez em quando
+        if (state.aggressive) {
+            jaw.xRot = 0.1F + 0.8F * Math.abs((float) Math.sin(state.ageInTicks * 0.3F));
+        } else {
+            float cycle = state.ageInTicks % 100.0F;
+            jaw.xRot = cycle < 30.0F ? 0.6F * (float) Math.sin(cycle / 30.0F * Math.PI) : 0.04F;
+        }
+        if (state.swallow > 0 && state.swallow < 50) jaw.xRot = 0.9F;
         tongue.visible = state.ageInTicks % 40.0F < 8.0F;
 
         if (state.swallow > 0) {

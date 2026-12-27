@@ -9,6 +9,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 @EventBusSubscriber(modid = AnacondaMod.MODID, value = Dist.CLIENT)
 public class AnacondaClient {
@@ -20,6 +21,11 @@ public class AnacondaClient {
 
     public static final ModelLayerLocation HELICOPTER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(AnacondaMod.MODID, "helicoptero"), "main");
+
+    @SubscribeEvent
+    public static void registerHud(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Identifier.fromNamespaceAndPath(AnacondaMod.MODID, "localizador"), LocatorHud::render);
+    }
 
     @SubscribeEvent
     public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {

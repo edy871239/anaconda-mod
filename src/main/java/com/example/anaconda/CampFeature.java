@@ -15,7 +15,7 @@ public class CampFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        BlockPos floor = context.origin().below();
+        BlockPos floor = Ruins.ground(level, context.origin().getX(), context.origin().getZ(), 4);
         if (!level.getFluidState(floor).isEmpty()) return false;
         Ruins.camp(level, floor, context.random());
         return true;
