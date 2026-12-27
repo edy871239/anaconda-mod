@@ -1,8 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "anaconda:block/samauma_leaves",
-      "render_type": "minecraft:cutout"
+      "model": "anaconda:block/samauma_leaves"
     }
   }
 }
