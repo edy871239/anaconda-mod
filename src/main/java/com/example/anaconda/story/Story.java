@@ -50,6 +50,9 @@ public class Story {
     public static final Supplier<AttachmentType<Boolean>> CENTRAL_DONE = ATTACHMENTS.register("central_done",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("value")).copyOnDeath().build());
 
+    public static final Supplier<AttachmentType<Integer>> CHAPTER = ATTACHMENTS.register("chapter",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("value")).copyOnDeath().build());
+
     public static BlockPos central(Player player) {
         return player.getData(CABIN.get()).offset(500, 0, -400);
     }

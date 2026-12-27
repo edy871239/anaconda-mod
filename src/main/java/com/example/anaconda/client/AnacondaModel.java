@@ -3,6 +3,7 @@ package com.example.anaconda.client;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -42,8 +43,8 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
                 PartPose.ZERO);
         head.addOrReplaceChild("fangs",
                 CubeListBuilder.create()
-                        .texOffs(48, 48).addBox(-5, 0, -13, 1, 4, 1)
-                        .texOffs(48, 48).addBox(4, 0, -13, 1, 4, 1)
+                        .texOffs(48, 48).addBox(-5, 0, -13.2F, 1, 7, 1)
+                        .texOffs(48, 48).addBox(4, 0, -13.2F, 1, 7, 1)
                         .texOffs(48, 48).addBox(-6, 0, -9, 1, 2, 1)
                         .texOffs(48, 48).addBox(5, 0, -9, 1, 2, 1),
                 PartPose.ZERO);
@@ -54,7 +55,7 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
                         .texOffs(48, 48).addBox(4, -2, -12, 1, 2, 1)
                         .texOffs(48, 48).addBox(-2, -1, -13, 1, 1, 1)
                         .texOffs(48, 48).addBox(1, -1, -13, 1, 1, 1),
-                PartPose.ZERO);
+                PartPose.offset(0, 0.1F, 0));
         // Fileiras de dentes: em cima (na cabeça) e embaixo (na mandíbula)
         CubeListBuilder upper = CubeListBuilder.create();
         CubeListBuilder lower = CubeListBuilder.create();
@@ -73,6 +74,13 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
                         .texOffs(50, 8).addBox(-7.5F, -10, -10, 2, 2, 4)
                         .texOffs(50, 8).addBox(5.5F, -10, -10, 2, 2, 4),
                 PartPose.ZERO);
+        head.addOrReplaceChild("extra_eyes",
+                CubeListBuilder.create()
+                        .texOffs(0, 48).addBox(-7.4F, -5, -7, 2, 2, 2)
+                        .texOffs(0, 48).addBox(5.4F, -5, -7, 2, 2, 2)
+                        .texOffs(0, 48).addBox(-4, -8.6F, -13, 2, 2, 2)
+                        .texOffs(0, 48).addBox(2, -8.6F, -13, 2, 2, 2),
+                PartPose.ZERO);
         head.addOrReplaceChild("tongue",
                 CubeListBuilder.create().texOffs(16, 48).addBox(-1, -3, -20, 2, 1, 6),
                 PartPose.ZERO);
@@ -83,8 +91,9 @@ public class AnacondaModel extends EntityModel<AnacondaRenderState> {
             int height = i < 8 ? 10 : 10 - (i - 7);
             root.addOrReplaceChild("body" + i,
                     CubeListBuilder.create().texOffs(0, 0)
-                            .addBox(-width / 2.0F, -height, -1, width, height, (int) LENGTH + 2)
-                            .texOffs(50, 0).addBox(-0.5F, -height - 3, 3, 1, 3, 4),
+                            .addBox(-width / 2.0F, -height, -1, width, height, (int) LENGTH + 2,
+                                    new CubeDeformation(i % 2 == 0 ? 0.0F : -0.15F))
+                            .texOffs(50, 0).addBox(-0.5F, -height - 6, 3, 1, 6, 3),
                     PartPose.offset(0, 24, -8 + i * LENGTH));
         }
         return LayerDefinition.create(mesh, 64, 96);

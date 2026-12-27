@@ -49,6 +49,7 @@ public class AnacondaEntity extends Monster {
             SynchedEntityData.defineId(AnacondaEntity.class, EntityDataSerializers.INT);
     private boolean tamed;
     private int fedTicks;
+    private boolean climbing;
 
     public boolean isTamed() {
         return tamed;
@@ -151,7 +152,8 @@ public class AnacondaEntity extends Monster {
     // Sobe qualquer parede ou tronco em que encostar
     @Override
     public boolean onClimbable() {
-        return horizontalCollision;
+        // Só escala de propósito; senão dava um V em cima de qualquer tronco no caminho
+        return horizontalCollision && (climbing || getTarget() != null && getTarget().getY() > getY() + 2.5);
     }
 
     @Override
@@ -335,6 +337,7 @@ public class AnacondaEntity extends Monster {
         @Override
         public void start() {
             time = 200;
+            climbing = true;
             lastSpot = position();
             getNavigation().moveTo(branch.getX() + 0.5, branch.getY(), branch.getZ() + 0.5, 1.0);
         }
@@ -365,6 +368,7 @@ public class AnacondaEntity extends Monster {
 
         @Override
         public void stop() {
+            climbing = false;
             getNavigation().stop();
         }
     }
