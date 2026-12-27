@@ -43,5 +43,23 @@
         "stream": false
       }
     ]
+  },
+  "terror_ambiente": {
+    "sounds": [
+      {
+        "name": "anaconda:terror_ambiente",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "terror_caca": {
+    "sounds": [
+      {
+        "name": "anaconda:terror_caca",
+        "stream": true,
+        "attenuation_distance": 64
+      }
+    ]
   }
 }
