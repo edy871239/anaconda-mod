@@ -89,8 +89,8 @@
       {
         "type": "minecraft:bat",
         "weight": 10,
-        "minCount": 8,
-        "maxCount": 8
+        "minCount": 4,
+        "maxCount": 4
       }
     ],
     "axolotls": [],

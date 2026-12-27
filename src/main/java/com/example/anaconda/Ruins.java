@@ -256,7 +256,7 @@ public final class Ruins {
         for (int i = 0; i < tries; i++) {
             BlockPos pos = center.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
             if (level.getBlockState(pos).isAir() && !level.getBlockState(pos.below()).isAir()) {
-                set(level, pos, AmazonBlocks.BLOOD.get().defaultBlockState());
+                set(level, pos, AnacondaMod.BLOOD.get().defaultBlockState());
             }
         }
     }
